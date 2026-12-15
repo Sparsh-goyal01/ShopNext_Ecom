@@ -1,0 +1,41 @@
+const express = require("express");
+const router = express.Router();
+const {
+  isAuthenticatedUser,
+  authorizeRoles,
+} = require("../middlewares/auth.js");
+const {
+  registerUser,
+  verifyEmail,
+  loginUser,
+  logout,
+  forgotPassword,
+  resetPassword,
+  getUserDetails,
+  updatePassword,
+  updateProfile,
+  getAllUsers,
+  getSingleUser,
+  updateUserRole,
+  deleteUser,
+} = require("../controllers/userController.js");
+
+router.route("/register").post(registerUser);
+router.route("/login").post(loginUser);
+router.route("/password/forgot").post(forgotPassword);
+router.route("/password/reset/:token").put(resetPassword);
+router.route("/logout").get(logout);
+router.route("/profile").get(isAuthenticatedUser, getUserDetails);
+router
+  .route("/admin/users")
+  .get(isAuthenticatedUser, authorizeRoles("admin"), getAllUsers);
+
+router
+  .route("/admin/user/:id")
+  .get(isAuthenticatedUser, authorizeRoles("admin"), getSingleUser)
+  .put(isAuthenticatedUser, authorizeRoles("admin"), updateUserRole)
+  .delete(isAuthenticatedUser, authorizeRoles("admin"), deleteUser);
+
+router.route("/verifyEmail").post(verifyEmail);
+
+module.exports = router;
